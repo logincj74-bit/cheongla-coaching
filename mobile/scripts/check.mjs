@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { readFile } from 'node:fs/promises';
+import { access, readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -25,7 +25,19 @@ const removed={isConnected:true,disabled:false,dispatchEvent(){throw Error('Remo
 ctx.fetch=async()=>{removed.isConnected=false;return {ok:true,blob:async()=>new Blob(['photo'])};};await ctx.photosToInput(removed,[{webPath:'https://localhost/photo'}]);assert.equal(removed.files,undefined);
 const html=await readFile(resolve(root,'www/index.html'),'utf8');
 assert(html.indexOf('native-runtime.js')<html.indexOf('config.js'));
-assert(html.includes('window.CheonglaNative?.active'));
+assert.match(html,/async function loadPushSettings\([^)]*\)\s*\{if\(window\.CheonglaNative\?\.active\)/);
+const project=resolve(root,'..');
+for(const name of await readdir(project)){
+  if(name==='index.html'||!/\.(?:js|css|html|webmanifest)$/.test(name))continue;
+  const packaged=await readFile(resolve(root,'www',name));
+  assert.deepEqual(packaged,await readFile(resolve(project,name)),name+' missing or stale in app bundle');
+}
+const referenced=html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+)"/g);
+for(const [,reference] of referenced){
+  if(/^(?:[a-z]+:|\/\/|#)/i.test(reference))continue;
+  await access(resolve(root,'www',reference.split(/[?#]/,1)[0]));
+}
+await access(resolve(root,'www/vendor/supabase-js-2.119.0.min.js'));
 assert(!JSON.parse(await readFile(resolve(root,'capacitor.config.json'),'utf8')).server.url);
 for(const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
 console.log('네이티브 뒤로 가기·외부 링크·잘못된 푸시 연결 차단·사진 개수/제거된 입력 보호·배포 스크립트 검증 통과');
