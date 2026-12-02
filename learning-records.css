@@ -17,3 +17,16 @@
 .lr-study-writing-help{margin:0 0 16px;line-height:1.65}
 .lr-editor .lr-study-writing{display:block;width:100%;font-size:1rem;line-height:1.55;resize:vertical}
 .lr-editor .lr-study-writing[rows="5"]{min-height:9rem}
+
+.lr-registration-month,.lr-registration-search,.lr-registration-picker-fields{
+ display:flex;align-items:end;flex-wrap:wrap;gap:8px;
+}
+.lr-registration-month{align-items:start}
+.lr-registration-month>button,.lr-registration-picker>summary{min-height:44px}
+.lr-registration-picker>summary{
+ cursor:pointer;padding:10px 14px;border:1px solid #dce6de;border-radius:12px;font-weight:750;
+}
+.lr-registration-picker-fields{padding:8px 0;max-width:340px}
+.lr-registration-picker-fields label,.lr-registration-search label{flex:1;min-width:85px}
+.lr-registration-search label{min-width:160px}
+.lr-registration-search button[aria-pressed="true"]{background:#153741;color:#fff}
