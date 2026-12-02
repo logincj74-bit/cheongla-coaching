@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -28,4 +28,7 @@ assert(html.indexOf('native-runtime.js')<html.indexOf('config.js'));
 assert(html.includes('window.CheonglaNative?.active'));
 assert(!JSON.parse(await readFile(resolve(root,'capacitor.config.json'),'utf8')).server.url);
 for(const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
+for(const [,path] of html.matchAll(/<(?:script|link)\s+[^>]*?\b(?:src|href)="([\w./-]+\.(?:js|css|webmanifest|png))(?:\?[^"\n]*)?"/g)){
+  await access(resolve(root,'www',path));
+}
 console.log('네이티브 뒤로 가기·외부 링크·잘못된 푸시 연결 차단·사진 개수/제거된 입력 보호·배포 스크립트 검증 통과');
