@@ -6,10 +6,16 @@ function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',y
 function week(date){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);const a=d.toISOString().slice(0,10);d.setUTCDate(d.getUTCDate()+6);return [a,d.toISOString().slice(0,10)];}
 function hours(m){return Math.floor(m/60)+'시간 '+m%60+'분';}
 function total(p){return(p.subjects||[]).reduce((a,s)=>a+Number(s.minutes||0),0);}
-function range(date){return [date.slice(0,7)+'-01',new Date(Date.UTC(Number(date.slice(0,4)),Number(date.slice(5,7)),0)).toISOString().slice(0,10)];}
+function range(date){
+ const first=date.slice(0,7)+'-01',last=new Date(first+'T00:00:00Z');
+ last.setUTCMonth(last.getUTCMonth()+1,0);
+ return [first,last.toISOString().slice(0,10)];
+}
 function mount(api){const doc=api.document||document;let sequence=0,currentKind='',loaded=[],students=[],selected='',editing=null,dirty=false,busy=false,day=today(),studySession=null,lastToday=today(),rolloverBusy=false,unsavedPrevious=[],refreshWeek=()=>{};
  const panel=doc.getElementById('learningPanel'),external=doc.getElementById('externalPanel'),registration=doc.getElementById('registrationPanel');
  const containers={study:panel,external,registration},metaNodes=new Map();
+ let registrationName='',searchAllRegistrations=false;
+ const registrationPageSize=50;
  const e=(tag,text,cls)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const button=(label,fn,cls='secondary')=>{const n=e('button',label,cls);n.type='button';n.addEventListener('click',fn);return n;};
  const select=(parent,label,choices,value)=>{const n=e('select');for(const[v,t]of choices){const op=e('option',t);op.value=v;n.append(op);}n.value=value;const l=e('label',label);l.append(n);parent.append(l);return n;};
@@ -21,16 +27,157 @@ function mount(api){const doc=api.document||document;let sequence=0,currentKind=
  const stamp=v=>v?new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'';
  const notice=(box,text)=>{const p=e('p',text,'lr-feedback');p.setAttribute('role','status');box.append(p);return p;};
  async function rpc(name,args){const c=await api.client(),r=await c.rpc(name,args);if(r.error)throw r.error;return r.data;}
- function accountChanged(){studySession?.dispose();studySession=null;unsavedPrevious=[];lastToday=today();sequence++;loaded=[];students=[];editing=null;selected='';dirty=false;busy=false;currentKind='';for(const[k,c]of Object.entries(containers)){c.replaceChildren();c.hidden=!permitted(k);}}
+ function accountChanged(){registrationName='';searchAllRegistrations=false;studySession?.dispose();studySession=null;unsavedPrevious=[];lastToday=today();sequence++;loaded=[];students=[];editing=null;selected='';dirty=false;busy=false;currentKind='';for(const[k,c]of Object.entries(containers)){c.replaceChildren();c.hidden=!permitted(k);}}
  async function dirtyGuard(){if(currentKind==='study'&&studySession&&dirty)return studySession.flush();return !dirty||api.confirm('저장하지 않은 양식 내용이 있습니다. 이동하면 변경 내용이 사라집니다. 이동하시겠습니까?');}
- async function open(k,context=null){if(!permitted(k))return;if(!await dirtyGuard())return;if(context){day=context.date;selected=context.student_id||'';}else if(k!==currentKind){day=today();selected=actor()?.role==='student'?actor().id:'';}currentKind=k;editing=null;dirty=false;await load(context?.id);}
+ async function open(k,context=null){if(!permitted(k))return;if(!await dirtyGuard())return;if(k==='registration'&&(k!==currentKind||context)){registrationName='';searchAllRegistrations=false;}if(context){day=context.date;selected=context.student_id||'';}else if(k!==currentKind){day=today();selected=actor()?.role==='student'?actor().id:'';}currentKind=k;editing=null;dirty=false;await load(context?.id);}
  async function load(targetId=null,message=''){const k=currentKind;if(!k||!permitted(k))return;const who=actor(),req=++sequence,box=containers[k];busy=true;box.replaceChildren();notice(box,'양식 확인 중…');try{const [a,b]=k==='study'?week(day):range(day),data=await rpc('cheongla_learning_list',{record_kind:k,from_on:a,to_on:b});if(actor()!==who||req!==sequence)return;loaded=data.items||[];students=data.students||[];if(!students.some(s=>s.id===selected))selected=actor()?.role==='student'?actor().id:students[0]?.id||'';if(targetId){const r=loaded.find(r=>r.id===targetId&&!r.archived_at);if(!r)throw Error('양식이 삭제되었거나 조회 대상이 변경되었습니다.');editing=r;selected=r.student_id||selected;day=r.record_on;}render(message);}catch(err){if(actor()===who&&req===sequence){box.replaceChildren();notice(box,api.readable(err));box.append(button('다시 불러오기',()=>void load(targetId)));}}finally{if(actor()===who&&req===sequence)busy=false;}}
- function render(message=''){studySession?.dispose();studySession=null;metaNodes.clear();const k=currentKind,box=containers[k];box.replaceChildren();eHeader(box,k);const controls=e('div',undefined,'lr-controls');const date=field(controls,k==='study'?'학습 날짜':k==='external'?'조회 월 · 날짜':'상담 · 등록 조회 월','date',day,true);date.addEventListener('change',async()=>{if(!date.value){date.value=day;return;}if(!await dirtyGuard()){date.value=day;return;}day=date.value;editing=null;dirty=false;void load();});if(k!=='registration'&&actor()?.role!=='student'){const s=select(controls,actor()?.role==='parent'?'자녀 선택':'학생 선택',students.map(s=>[s.id,s.name]),selected);s.addEventListener('change',async()=>{if(!await dirtyGuard()){s.value=selected;return;}selected=s.value;editing=null;dirty=false;render();});}controls.append(button('새로고침',async()=>{if(await dirtyGuard()){dirty=false;editing=null;void load();}}));box.append(controls);if(message)notice(box,message);
+ function render(message=''){studySession?.dispose();studySession=null;metaNodes.clear();const k=currentKind,box=containers[k];box.replaceChildren();eHeader(box,k);const controls=e('div',undefined,'lr-controls');if(k==='registration')registrationMonthControls(controls);else{const date=field(controls,k==='study'?'학습 날짜':'조회 월 · 날짜','date',day,true);date.addEventListener('change',async()=>{if(!date.value){date.value=day;return;}if(!await dirtyGuard()){date.value=day;return;}day=date.value;editing=null;dirty=false;void load();});}if(k!=='registration'&&actor()?.role!=='student'){const s=select(controls,actor()?.role==='parent'?'자녀 선택':'학생 선택',students.map(s=>[s.id,s.name]),selected);s.addEventListener('change',async()=>{if(!await dirtyGuard()){s.value=selected;return;}selected=s.value;editing=null;dirty=false;render();});}controls.append(button('새로고침',async()=>{if(await dirtyGuard()){dirty=false;editing=null;void load();}}));box.append(controls);if(message)notice(box,message);
  if(k==='study'){const dates=week(day),rows=loaded.filter(r=>!r.archived_at&&r.student_id===selected),sum=rows.reduce((n,r)=>n+total(r.payload),0),summary=e('div',undefined,'lr-week');summary.append(e('strong',dates[0]+' ~ '+dates[1]+' · 주간 실제 학습 '+hours(sum)));for(const[key,label]of Object.entries(subjects))summary.append(e('span',label+' '+hours(rows.reduce((a,r)=>a+Number(r.payload.subjects?.find(s=>s.key===key)?.minutes||0),0))));summary.append(e('span','주간 셀프 점검 · 결석 '+rows.reduce((n,r)=>n+Number(r.payload.absences||0),0)+' / 지각 '+rows.reduce((n,r)=>n+Number(r.payload.late||0),0)+' / 자리 비움 '+rows.reduce((n,r)=>n+Number(r.payload.away||0),0)+'회'));summary.append(e('small','저장한 실제 학습시간의 합계입니다. 출석시간을 자동 측정한 값은 아닙니다.'));box.append(summary);refreshWeek=()=>{const fresh=loaded.filter(x=>!x.archived_at&&x.student_id===selected);summary.children[0].textContent=dates[0]+' ~ '+dates[1]+' · 주간 실제 학습 '+hours(fresh.reduce((n,x)=>n+total(x.payload),0));Object.entries(subjects).forEach(([key,label],i)=>{summary.children[i+1].textContent=label+' '+hours(fresh.reduce((n,x)=>n+Number(x.payload.subjects?.find(y=>y.key===key)?.minutes||0),0));});summary.children[5].textContent='주간 셀프 점검 · 결석 '+fresh.reduce((n,x)=>n+Number(x.payload.absences||0),0)+' / 지각 '+fresh.reduce((n,x)=>n+Number(x.payload.late||0),0)+' / 자리 비움 '+fresh.reduce((n,x)=>n+Number(x.payload.away||0),0)+'회';};if(manager()){const roster=e('details',undefined,'lr-card');roster.append(e('summary',day+' · 학생별 제출 현황'));for(const s of students){const row=loaded.find(r=>r.student_id===s.id&&r.record_on===day&&!r.archived_at);roster.append(button(s.name+' · '+(row?(row.reviewed_at?'관리자 확인':row.state==='submitted'?'제출 완료':'작성 중'):'미작성'),async()=>{if(!await dirtyGuard())return;selected=s.id;dirty=false;render();}));}box.append(roster);}editing=rows.find(r=>r.record_on===day)||null;if(editing)recordMeta(box,editing);if(selected&&((writable(k)&&day===today())||(recordManager(k)&&editing))){studyEditor(box,editing);if(editing)recordActions(box,editing);}else if(editing){notice(box,'보관된 기록입니다. 지난 날짜의 수정·삭제는 원장·실장이 가능합니다.');studyRead(box,editing.payload);review(box,editing);recordActions(box,editing);}else notice(box,students.length?'이 날짜에 저장된 학습계획표가 없습니다.':'연결된 승인 학생이 없습니다. 자녀 연결을 확인해 주세요.');
  if(unsavedPrevious.length){const preserved=e('details',undefined,'lr-card');preserved.append(e('summary','전날 저장하지 못한 내용 · 원장에게 정정 요청'));notice(preserved,'날짜가 바뀌기 전에 서버 저장이 완료되지 않았습니다. 아래 내용을 복사해 원장에게 전달해 주세요. 이 화면을 닫으면 이 임시 내용은 사라집니다.');for(const x of unsavedPrevious){preserved.append(e('h3',x.day));studyRead(preserved,x.payload);}box.append(preserved);}const history=e('details',undefined,'lr-card');history.append(e('summary','이번 주 날짜별 기록'));for(const r of rows)history.append(button(r.record_on+' · '+(r.state==='submitted'?'제출':'작성 중')+' · '+hours(total(r.payload)),async()=>{if(!await dirtyGuard())return;day=r.record_on;dirty=false;render();}));if(rows.length)box.append(history);
- }else{if(writable(k)){if(k==='registration')registrationEditor(box,editing);else externalEditor(box,editing);}
- const list=e('div');let rows=loaded.filter(r=>!r.archived_at&&(k==='registration'||r.student_id===selected));if(k==='registration'){const search=field(box,'학생 이름 검색','search','',false,60);search.addEventListener('input',()=>{for(const n of list.children)n.hidden=!n.dataset.name.includes(search.value.trim().toLowerCase());});}for(const r of rows){const card=e('details',undefined,'lr-card');card.open=editing?.id===r.id;card.dataset.name=(r.payload.name||r.student_name||'').toLowerCase();api.mark?.(card,k==='study'?'study_plan':'external_schedule',r.id);card.append(e('summary',(k==='registration'?r.payload.name:r.student_name)+' · '+r.record_on+' · '+(r.reviewed_at?'관리자 확인':r.state==='submitted'?'제출 완료':'작성 중')));recordMeta(card,r);if(k==='external')externalRead(card,r.payload);else registrationRead(card,r.payload);if(writable(k))card.append(button('수정',async()=>{if(!await dirtyGuard())return;editing=r;dirty=false;render();containers[k].scrollIntoView({block:'start',behavior:'instant'});}));if(k==='external')review(card,r);recordActions(card,r);list.append(card);}box.append(list);if(!rows.length)notice(box,k==='registration'?'선택한 월의 상담·등록카드가 없습니다.':'선택한 기간의 외부 수업·출결 예외 일정이 없습니다.');}
+ }else if(k==='registration'){
+  registrationEditor(box,editing);
+  registrationResults(box);
+ }else{
+  if(writable(k))externalEditor(box,editing);
+  const list=e('div'),rows=loaded.filter(r=>!r.archived_at&&r.student_id===selected);
+  for(const r of rows)list.append(recordCard(k,r));
+  box.append(list);
+  if(!rows.length)notice(box,'선택한 기간의 외부 수업·출결 예외 일정이 없습니다.');
+ }
  const archived=loaded.filter(r=>r.archived_at);if(principal()&&archived.length){const trash=e('details',undefined,'lr-card');trash.append(e('summary','휴지통 · '+archived.length+'건'),button('이 조회 기간 휴지통 비우기',()=>emptyRecords(archived),'danger'));for(const r of archived){const card=e('div',undefined,'lr-card');card.append(e('strong',(r.student_name||r.payload.name||'')+' · '+r.record_on));for(const [action,label]of[['restore','복구'],['purge','영구 삭제']])card.append(button(label,()=>archive(r,action),action==='purge'?'danger':'secondary'));trash.append(card);}box.append(trash);}}
+ function registrationMonthControls(controls){
+  const [year,month]=day.split('-').map(Number);
+  const group=e('div',undefined,'lr-registration-month');
+  group.setAttribute('role','group');
+  group.setAttribute('aria-label','상담 · 등록 조회 월');
+  const picker=e('details',undefined,'lr-registration-picker');
+  picker.append(e('summary',year+'년 '+month+'월'));
+  const choices=e('div',undefined,'lr-registration-picker-fields');
+  const yearInput=field(choices,'연도','number',year,true);
+  yearInput.min=1;
+  yearInput.max=9999;
+  const monthInput=select(choices,'월',Array.from({length:12},(_,i)=>[String(i+1),(i+1)+'월']),String(month));
+  async function changeMonth(nextYear,nextMonth){
+   if(busy||!Number.isInteger(nextYear)||nextYear<1||nextYear>9999||!await dirtyGuard()){
+    yearInput.value=year;
+    monthInput.value=month;
+    return;
+   }
+   day=String(nextYear).padStart(4,'0')+'-'+String(nextMonth).padStart(2,'0')+'-01';
+   searchAllRegistrations=false;
+   registrationName='';
+   editing=null;
+   dirty=false;
+   await load();
+  }
+  function shiftMonth(offset){
+   const next=year*12+month-1+offset;
+   return changeMonth(Math.floor(next/12),next%12+1);
+  }
+  const previous=button('‹',()=>void shiftMonth(-1)),next=button('›',()=>void shiftMonth(1));
+  previous.setAttribute('aria-label','이전 달');
+  next.setAttribute('aria-label','다음 달');
+  const applyMonth=()=>void changeMonth(yearInput.valueAsNumber,Number(monthInput.value));
+  monthInput.addEventListener('change',applyMonth);
+  choices.append(button('이 달 보기',applyMonth));
+  picker.append(choices);
+  group.append(previous,picker,next);
+  controls.append(group);
+ }
+ function registrationStudentName(r){
+  return String(r.payload.name||'').trim()||r.student_name||'';
+ }
+ function recordCard(k,r){
+  const card=e('details',undefined,'lr-card');
+  card.open=editing?.id===r.id;
+  api.mark?.(card,'external_schedule',r.id);
+  const status=r.reviewed_at?'관리자 확인':r.state==='submitted'?'제출 완료':'작성 중';
+  const title=k==='registration'
+   ?r.record_on+' · '+(registrationStudentName(r)||'이름 미기재')+(r.payload.category?' · '+r.payload.category:'')
+   :r.student_name+' · '+r.record_on+' · '+status;
+  card.append(e('summary',title));
+  recordMeta(card,r);
+  if(k==='external')externalRead(card,r.payload);else registrationRead(card,r.payload);
+  if(writable(k))card.append(button('수정',async()=>{
+   if(!await dirtyGuard())return;
+   editing=r;
+   dirty=false;
+   render();
+   containers[k].scrollIntoView({block:'start',behavior:'instant'});
+  }));
+  if(k==='external')review(card,r);
+  recordActions(card,r);
+  return card;
+ }
+ function registrationResults(box){
+  const form=e('form',undefined,'lr-registration-search');
+  const search=field(form,'학생 이름 검색','search',registrationName,false,60);
+  const all=button('전체 기간',()=>{
+   searchAllRegistrations=!searchAllRegistrations;
+   update();
+  });
+  const submit=e('button','검색','secondary');
+  submit.type='submit';
+  form.append(all,submit);
+  const status=notice(box,'');
+  const list=e('div');
+  box.insertBefore(form,status);
+  box.append(list);
+  let request=0;
+  const monthly=loaded.filter(r=>!r.archived_at).map(r=>[registrationStudentName(r).toLowerCase(),recordCard('registration',r)]);
+  function update(){
+   request++;
+   registrationName=search.value;
+   const name=registrationName.trim();
+   all.setAttribute('aria-pressed',String(searchAllRegistrations));
+   submit.hidden=!searchAllRegistrations;
+   list.replaceChildren();
+   if(searchAllRegistrations){
+    status.textContent=name?'':'전체 기간에서 찾을 학생 이름을 입력해 주세요.';
+    if(name)void searchAll(name,0);
+    return;
+   }
+   const matches=monthly.filter(([student])=>student.includes(name.toLowerCase()));
+   status.textContent=matches.length?'상담·등록카드 '+matches.length+'건':name
+    ?'선택한 월에 해당 이름의 상담·등록카드가 없습니다.'
+    :'선택한 월의 상담·등록카드가 없습니다.';
+   for(const [,card]of matches)list.append(card);
+  }
+  async function searchAll(name,offset){
+   const id=++request;
+   status.textContent='전체 기간 검색 중…';
+   try{
+    const rows=await rpc('cheongla_search_registration_names',{student_name_query:name,result_offset:offset});
+    if(id!==request||!list.isConnected)return;
+    const page=rows.slice(0,registrationPageSize);
+    for(const row of page)list.append(recordCard('registration',row));
+    status.textContent=page.length||offset?'전체 기간 검색 결과 '+(offset+page.length)+'건 표시':'해당 이름의 상담·등록카드가 없습니다.';
+    if(rows.length>registrationPageSize)list.append(button('더 보기',event=>{
+     event.currentTarget.remove();
+     void searchAll(name,offset+registrationPageSize);
+    }));
+   }catch(err){
+    if(id!==request||!list.isConnected)return;
+    status.textContent=api.readable(err);
+    list.append(button('다시 검색',event=>{
+     event.currentTarget.remove();
+     void searchAll(name,offset);
+    }));
+   }
+  }
+  form.addEventListener('submit',event=>{event.preventDefault();update();});
+  search.addEventListener('input',()=>{
+   registrationName=search.value;
+   if(!searchAllRegistrations){
+    update();
+    return;
+   }
+   request++;
+   list.replaceChildren();
+   status.textContent=search.value.trim()?'검색을 누르면 전체 기간에서 찾습니다.':'전체 기간에서 찾을 학생 이름을 입력해 주세요.';
+  });
+  update();
+ }
  function eHeader(box,k){box.append(e('h2',kinds[k]));if(actor()?.role==='student')box.append(e('p',actor().full_name+' 학생','badge'));box.append(e('p',k==='study'?'입력 후 자동 저장됩니다. 당일 수정 가능 · 지난 날짜는 원장·실장이 수정·삭제 가능. 하원 전 달성 표시와 실제 학습시간을 입력해 제출하세요. 학생 작성 · 연결된 학부모 열람 · 관리자 확인':k==='external'?'타 학원·과외·등하원 조정 등 반복되는 예외 일정을 기록합니다. 이동시간을 포함해 외출·복귀 시간을 적어 주세요.': '원장·실장 전용 비공개 기록입니다. 학생·학부모에게는 표시되지 않습니다.','muted'));}
  async function printRecord(r){
   if(!await dirtyGuard())return;
@@ -137,7 +284,7 @@ function mount(api){const doc=api.document||document;let sequence=0,currentKind=
   details.append(e('summary',r?'상담·등록카드 수정':'＋ 상담·등록카드 작성'));
   box.append(details);
   const form=setupForm(details,r),original=r?.payload||{},values=registrationValues(original);
-  const date=field(form,'상담일','date',r?.record_on||day,true);
+  const date=field(form,'상담일','date',r?.record_on||today(),true);
   const linked=select(form,'재원생 계정 연결 (선택)',[['','미가입 · 연결하지 않음'],...students.map(s=>[s.id,s.name])],r?.student_id||'');
   const state=select(form,'카드 구분',[['상담','상담'],['등록','등록']],original.category||'상담');
   const fields={};
