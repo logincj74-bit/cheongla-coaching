@@ -109,13 +109,16 @@ try {
     client: async () => ({ from: () => query }), confirm: async () => true, readable: String
   });
   const refresh = async () => { ui.refresh(); await new Promise(resolve => setTimeout(resolve, 0)); };
+  const area = document.getElementById('seasonPromotionArea');
+  const home = document.getElementById('homePanel');
   const card = document.getElementById('winterPromotion');
   const admin = document.getElementById('winterPromotionAdmin');
   await refresh();
   assert.equal(card.hidden, false);
   assert.equal(admin.hidden, true);
-  assert(card.previousElementSibling.classList.contains('academy-topbar'));
-  assert(card.nextElementSibling.classList.contains('home-today'));
+  assert.equal(card.parentElement, area);
+  assert.equal(card.nextElementSibling, admin);
+  assert(area.nextElementSibling.classList.contains('home-today'));
   assert.equal(card.querySelectorAll('time').length, 2);
   assert.equal(card.querySelector('p').textContent, '<b>겨울 준비</b>');
   assert.equal(card.querySelector('a').href, 'https://cheongla-winter-2027.logincj.chatgpt.site/');
@@ -133,7 +136,20 @@ try {
   await refresh();
   assert.equal(card.hidden, false);
   assert.equal(admin.querySelector('[name="ends_at"]'), null);
-  for (const role of ['student', 'parent', 'manager']) {
+  home.hidden = true;
+  await refresh();
+  assert.equal(area.hidden, true);
+  home.hidden = false;
+  await refresh();
+  assert.equal(area.hidden, false);
+  row.first_open = row.second_open = false;
+  await refresh();
+  assert.equal(card.hidden, true);
+  assert.equal(admin.hidden, false);
+  row.second_open = true;
+  await refresh();
+  assert.equal(card.hidden, false);
+  for (const role of ['student', 'parent', 'manager', 'math_director']) {
     actor = { role, approval_status: 'approved', membership_state: 'active' };
     await refresh();
     assert.equal(card.querySelector('a').textContent, role === 'manager' ? '청라윈터스쿨 관리 →' : '모집 안내 · 상담 신청 →');

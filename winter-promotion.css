@@ -45,3 +45,16 @@
 .winter-promotion-admin input[type="checkbox"] { width: auto; }
 .winter-promotion, .winter-promotion-admin { grid-column: 1 / -1; margin: .75rem; }
 .winter-promotion h2 { overflow-wrap: anywhere; }
+
+.winter-promotion:not([hidden]):has(+ .winter-promotion-admin:not([hidden])) {
+  margin-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.winter-promotion:not([hidden]) + .winter-promotion-admin {
+  margin-top: 0;
+  border-top: 0;
+  border-radius: 0 0 1rem 1rem;
+  background: #e8f3ee;
+}
+.winter-promotion-admin > summary { cursor: pointer; font-weight: 700; }

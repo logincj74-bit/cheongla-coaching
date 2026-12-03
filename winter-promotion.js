@@ -18,6 +18,7 @@
   });
 
   function mount({ document, profile, principal, client, confirm, readable }) {
+    const area = document.getElementById('seasonPromotionArea');
     const card = document.getElementById('winterPromotion');
     const admin = document.getElementById('winterPromotionAdmin');
     const home = document.getElementById('homePanel');
@@ -320,6 +321,7 @@
     admin.addEventListener('toggle', () => { if (admin.open && !ready && !busy) void loadAdmin(); });
 
     function refresh() {
+      area.hidden = home.hidden;
       const current = profile();
       const canManage = principal();
       if (actor !== current || admin.hidden !== !canManage) {
@@ -341,6 +343,7 @@
     }
 
     new root.MutationObserver(() => {
+      area.hidden = home.hidden;
       card.hidden = home.hidden || !card.childElementCount;
       if (!home.hidden) refresh();
     }).observe(home, { attributes: true, attributeFilter: ['hidden'] });
