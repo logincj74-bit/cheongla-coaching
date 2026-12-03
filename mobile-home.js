@@ -6,8 +6,14 @@ const doc=root.document,home=doc.getElementById('homePanel'),nav=doc.getElementB
 const el=(tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 const section=el('section');section.id='mobileRoleHome';section.className='mobile-role-home';section.setAttribute('aria-label','자주 쓰는 청라 기능');
 const title=el('h2'),help=el('p'),journalSlot=el('div'),shortcuts=el('div');journalSlot.className='mobile-journal-slot';shortcuts.className='mobile-home-shortcuts';help.className='muted';section.append(title,help,journalSlot,shortcuts);
-const allMenus=el('details');allMenus.id='mobileAllMenus';allMenus.className='mobile-all-menus';const summary=el('summary','전체 메뉴 열기');allMenus.append(summary);nav.before(section,allMenus);allMenus.append(nav);
-allMenus.addEventListener('toggle',()=>{summary.textContent=allMenus.open?'전체 메뉴 접기':'전체 메뉴 열기';});
+const allMenus=el('details');allMenus.id='mobileAllMenus';allMenus.className='mobile-all-menus';
+const summary=el('summary'),menuLabel=el('span','전체 메뉴 열기'),menuIcon=el('span','+');
+menuIcon.setAttribute('aria-hidden','true');
+summary.append(menuLabel,menuIcon);allMenus.append(summary);nav.before(allMenus,section);allMenus.append(nav);
+allMenus.addEventListener('toggle',()=>{
+ menuLabel.textContent=allMenus.open?'전체 메뉴 접기':'전체 메뉴 열기';
+ menuIcon.textContent=allMenus.open?'−':'+';
+});
 const plans={
  principal:{title:'원장 업무',help:'오늘 근무일지와 학습·운영 업무를 먼저 확인하세요.',items:[['오늘 근무일지','account_staffJournalPanel'],['학생·학부모 승인','account_approvalPanel'],['성적 변화 · 학습코칭','account_scoreCoachingPanel'],['문자 발송 안내문','account_officeSmsPanel'],['MBTI 학습법','mbti_study'],['학생·학부모 문의','question_board']]},
  manager:{title:'실장 업무',help:'근무일지 → 문자 안내 → 비용 안내 순으로 빠르게 처리하세요.',items:[['오늘 근무일지','account_staffJournalPanel'],['문자 발송 안내문','account_officeSmsPanel'],['학원비 안내','account_tuitionPanel'],['모의고사비 안내','account_examFeePanel'],['도시락비 안내','account_mealFeePanel'],['상담 · 신규 등록카드','account_registrationPanel']]},
@@ -21,7 +27,7 @@ function role(){const p=currentProfile;if(!p)return 'guest';if(p.approval_status
 function permitted(key){if(key.startsWith('public:'))return true;const p=currentProfile;if(!p)return false;if(key==='my_membership'||key==='my_contact')return true;if(p.approval_status!=='approved'||p.membership_state!=='active')return false;if(key.startsWith('account_'))return allowedAccountSection(key.slice(8));if(key.startsWith('mbti_'))return canUseMBTIStudy();if(key==='schedule')return canUseSchedule();if(key==='question_board')return canUseBoard();return ['student','parent'].includes(key)&&key===p.role;}
 let fingerprint='';
 function sync(){
- const kind=role(),plan=plans[kind],p=currentProfile;section.hidden=home.hidden;const pager=doc.querySelector('.cheongla-menu-pager');if(pager)pager.hidden=!home.hidden;
+ const kind=role(),plan=plans[kind],p=currentProfile;section.hidden=allMenus.hidden=home.hidden;const pager=doc.querySelector('.cheongla-menu-pager');if(pager)pager.hidden=!home.hidden;
  const journal=doc.getElementById('journalHomeCard'),staff=['principal','manager'].includes(kind);journalSlot.hidden=!staff;
  if(staff&&journal&&journal.parentElement!==journalSlot)journalSlot.append(journal);
  const signature=[p?.id,p?.role,p?.approval_status,p?.membership_state,p?.is_app_admin,kind,!!journal,...plan.items.map(([,key])=>permitted(key))].join(':');if(signature===fingerprint)return;fingerprint=signature;
