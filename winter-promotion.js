@@ -3,6 +3,16 @@
 
   const table = 'cheongla_winter_promotions';
   const guide = 'https://cheongla-winter-2027.logincj.chatgpt.site/';
+  function httpsDestination(value) {
+    try {
+      const url = new URL(value);
+      if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
   const formatDate = new Intl.DateTimeFormat('ko-KR', {
     month: 'long', day: 'numeric', weekday: 'short', timeZone: 'Asia/Seoul'
   });
@@ -82,6 +92,8 @@
       card.replaceChildren();
       card.hidden = true;
       if (!row) return;
+      const destination = httpsDestination(row.destination_url ?? guide);
+      if (!destination) return;
       const remaining = row.ends_at == null ? Infinity : Date.parse(row.ends_at) - Date.now();
       if (!(remaining > 0) || !(row.first_open || row.second_open)) return;
       const heading = element('h2', row.title);
@@ -101,11 +113,12 @@
       }
       const viewer = profile();
       const manager = viewer?.role === 'manager' && viewer.approval_status === 'approved' && viewer.membership_state === 'active';
-      const link = element('a', (principal() || manager ? '청라윈터스쿨 관리' : row.button_text) + ' →');
-      link.href = guide;
+      const winterSignin = destination === guide;
+      const link = element('a', (winterSignin && (principal() || manager) ? '청라윈터스쿨 관리' : row.button_text) + ' →');
+      link.href = destination;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.addEventListener('click', event => void openWinter(event, link));
+      if (winterSignin) link.addEventListener('click', event => void openWinter(event, link));
       card.append(heading);
       if (row.message) card.append(element('p', row.message));
       card.append(dates, link);
@@ -126,7 +139,7 @@
       try {
         const c = await client();
         if (request !== publicRequest) return;
-        const result = await c.from(table).select('title,message,button_text,first_open,second_open,first_date,second_date,ends_at')
+        const result = await c.from(table).select('title,message,button_text,first_open,second_open,first_date,second_date,ends_at,destination_url')
           .eq('enabled', true).is('deleted_at', null).or('first_open.eq.true,second_open.eq.true')
           .or('ends_at.is.null,ends_at.gt.' + new Date().toISOString()).maybeSingle();
         if (request !== publicRequest) return;
@@ -142,6 +155,7 @@
       editor.reset();
       if (row) {
         for (const key of ['title', 'message', 'button_text', 'first_date', 'second_date']) fields[key].value = row[key];
+        fields.destination_url.value = row.destination_url ?? guide;
         for (const key of ['enabled', 'first_open', 'second_open']) fields[key].checked = row[key];
       }
       editor.querySelector('legend').textContent = row ? '모집 카드 수정' : '새 모집 카드';
@@ -216,7 +230,7 @@
     const prompts = {
       trash: ['휴지통으로 이동', '이 카드를 삭제하고 휴지통으로 이동할까요?'],
       purge: ['영구 삭제', '이 카드를 영구 삭제할까요? 복원할 수 없습니다.'],
-      empty: ['휴지통 비우기', '윈터스쿨 카드 휴지통을 모두 비울까요? 복원할 수 없습니다.']
+      empty: ['휴지통 비우기', '시즌 배너 휴지통을 모두 비울까요? 복원할 수 없습니다.']
     };
     const messages = {
       save: '카드를 저장했습니다.', hide: '홈에서 카드를 숨겼습니다.', publish: '홈에 카드를 다시 게시했습니다.',
@@ -284,11 +298,16 @@
       const payload = {
         title: fields.title.value.trim(), message: fields.message.value.trim(),
         button_text: fields.button_text.value.trim(),
+        destination_url: httpsDestination(fields.destination_url.value.trim()),
         first_date: fields.first_date.value, second_date: fields.second_date.value,
         first_open: fields.first_open.checked, second_open: fields.second_open.checked,
         enabled: fields.enabled.checked,
         ends_at: null
       };
+      if (!payload.destination_url || payload.destination_url.length > 500) {
+        status.textContent = 'https://로 시작하는 연결 주소를 입력해 주세요.';
+        return;
+      }
       if (!payload.title || !payload.button_text || payload.first_date > payload.second_date) {
         status.textContent = '제목과 버튼 문구를 입력하고 1차·2차 개강일 순서를 확인해 주세요.';
         return;
