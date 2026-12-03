@@ -1,12 +1,68 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f7f2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="청라 오는 길"><meta name="description" content="독학재수학원 청라 공식 방문 안내. 자동차, 대중교통, 도보 길찾기와 상담 연결."><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="../assets/cheongla-icon-180-v2.png"><title>청라 오는 길 | 독학재수학원 청라</title><style>
-:root{color-scheme:light;--navy:#132b3b;--green:#2f7363;--muted:#5e726e;--line:#dce6e0;--paper:#f8f7f2}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--navy);font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}main{max-width:570px;margin:auto;padding:20px 16px calc(36px + env(safe-area-inset-bottom))}header{text-align:center;padding:12px 0 16px}header img{display:block;width:158px;height:158px;margin:0 auto 5px;border-radius:18px}.brand{letter-spacing:5px;font-size:13px;font-weight:700}h1{font-size:32px;letter-spacing:-1.4px;margin:8px 0 0}p{margin:5px 0 10px}.sub,small{color:var(--muted);font-size:14px}small{display:block;line-height:1.65}.card{border:1px solid var(--line);border-radius:20px;padding:18px;background:#fff;margin:12px 0}h2{font-size:19px;margin:0 0 9px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn,button{display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;min-height:50px;padding:11px;font:650 15px/1.5 system-ui,sans-serif;text-align:center;cursor:pointer}button{width:100%}.btn.alt,button.alt{background:#eaf2ee;color:#20584a}.wide{width:100%;margin:9px 0}.label{font-size:11px;letter-spacing:2px;color:var(--green);font-weight:750}.distance{font-size:29px;font-weight:750;font-variant-numeric:tabular-nums}.status{overflow-wrap:anywhere;font-size:14px;color:var(--muted)}.note{background:#edf4ef;border-radius:12px;padding:11px 13px;margin:12px 0;color:#31594d;font-size:14px}.small-link{color:var(--green);text-decoration:underline}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 0}[hidden]{display:none!important}button:focus-visible,a:focus-visible{outline:3px solid #d7a83e;outline-offset:3px}button:disabled{opacity:.5}.landmark{font-size:14px;color:#45645b}#copyStatus,#shareStatus{margin:0;font-size:13px}</style></head><body><main>
+:root{color-scheme:light;--navy:#132b3b;--green:#2f7363;--muted:#5e726e;--line:#dce6e0;--paper:#f8f7f2}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--navy);font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}main{max-width:570px;margin:auto;padding:20px 16px calc(104px + env(safe-area-inset-bottom))}header{text-align:center;padding:12px 0 16px}header img{display:block;width:158px;height:158px;margin:0 auto 5px;border-radius:18px}.brand{letter-spacing:5px;font-size:13px;font-weight:700}h1{font-size:32px;letter-spacing:-1.4px;margin:8px 0 0}p{margin:5px 0 10px}.sub,small{color:var(--muted);font-size:14px}small{display:block;line-height:1.65}.card{border:1px solid var(--line);border-radius:20px;padding:18px;background:#fff;margin:12px 0}h2{font-size:19px;margin:0 0 9px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn,button{display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;min-height:50px;padding:11px;font:650 15px/1.5 system-ui,sans-serif;text-align:center;cursor:pointer}button{width:100%}.btn.alt,button.alt{background:#eaf2ee;color:#20584a}.wide{width:100%;margin:9px 0}.label{font-size:11px;letter-spacing:2px;color:var(--green);font-weight:750}.distance{font-size:29px;font-weight:750;font-variant-numeric:tabular-nums}.status{overflow-wrap:anywhere;font-size:14px;color:var(--muted)}.note{background:#edf4ef;border-radius:12px;padding:11px 13px;margin:12px 0;color:#31594d;font-size:14px}.small-link{color:var(--green);text-decoration:underline}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 0}[hidden]{display:none!important}button:focus-visible,a:focus-visible{outline:3px solid #d7a83e;outline-offset:3px}button:disabled{opacity:.5}.landmark{font-size:14px;color:#45645b}#copyStatus,#shareStatus{margin:0;font-size:13px}
+.way-return{position:fixed;z-index:2;inset:auto 0 0;background:var(--paper);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.way-return .grid{max-width:538px;margin:auto}
+.way-return .btn{min-height:44px}
+</style></head><body><main>
 <header><img src="icon.svg" alt="청라 CL 로고"><div class="brand">CHEONGLA</div><h1>청라 오는 길</h1><p class="sub">꿈을 향한 첫걸음, 청라로 오는 길.</p></header>
 <section class="card"><div class="label">DESTINATION</div><h2>독학재수학원 청라</h2><p><strong>전주시 완산구 우전로 334, 2층</strong></p><p class="landmark">기전여고 사거리 인근 · 전북경찰청 뒤편 · KBS 전주방송총국 인근</p><button id="copy" class="alt wide">주소 복사</button><p id="copyStatus" role="status"></p></section>
 <section class="card"><div class="label">NAVIGATION</div><h2>어떻게 오시나요?</h2><a class="btn wide" data-mode="navigation" href="https://map.naver.com/p/search/전주시%20완산구%20우전로%20334">🚗 자동차 내비게이션 시작</a><div class="grid"><a class="btn alt" data-mode="route/public" href="https://map.naver.com/p/search/전주시%20완산구%20우전로%20334">🚌 대중교통</a><a class="btn alt" data-mode="route/walk" href="https://map.naver.com/p/search/전주시%20완산구%20우전로%20334">🚶 도보 길찾기</a></div><p id="routeHelp" class="note" role="status">네이버지도 앱에서 현재 위치부터 청라까지 경로를 안내합니다. 지도 앱의 위치 권한을 허용해 주세요.</p><div class="grid"><a class="btn alt" href="https://map.naver.com/p/search/전주시%20완산구%20우전로%20334" target="_blank" rel="noopener">네이버 웹 지도</a><a class="btn alt" href="https://map.kakao.com/?q=전주시%20완산구%20우전로%20334" target="_blank" rel="noopener">카카오맵</a></div><small>지도 앱이 열리지 않으면 웹 지도에서 길찾기를 선택하세요. 도착 좌표는 학원 건물 기준이며 정확한 출입구는 현장에서 확인해 주세요.</small></section>
 <section class="card"><div class="label">MY LOCATION</div><h2>내 위치와 청라까지의 거리</h2><div id="distance" class="distance" hidden></div><p id="gps" class="status" role="status">GPS를 시작하면 현재 위치에서 청라까지 직선거리를 표시합니다.</p><div class="grid"><button id="start">GPS 시작</button><button id="stop" class="alt" disabled>GPS 중지</button></div><a id="here" class="btn alt wide" hidden target="_blank" rel="noopener">현재 위치를 지도에서 보기</a><small>직선거리는 도로 이동거리와 다릅니다. GPS는 화면이 열려 있을 때만 작동할 수 있으며 위치정보를 이 앱의 서버에 저장하지 않습니다. 지도 앱을 열면 해당 서비스의 위치 권한·정책이 적용됩니다.</small></section>
 <section class="card"><div class="label">VISIT</div><h2>방문 안내</h2><p>우전로 334 건물 <strong>2층</strong>으로 오세요. 차량 방문 시 주차 가능 여부와 건물 입구는 전화로 안내해 드립니다.</p><a class="btn alt wide" href="https://map.naver.com/p/search/전주시%20완산구%20우전로%20334%20주차장" target="_blank" rel="noopener">주변 주차장 지도 검색</a><small>주차장 검색 결과는 실시간 빈자리 또는 학원 전용 주차장 여부를 보장하지 않습니다.</small></section>
 <section class="card"><div class="label">CONTACT</div><h2>전화·상담</h2><div class="grid"><a class="btn" href="tel:0632552052">학원 전화<br>063-255-2052</a><a class="btn" href="tel:01086642052">입학 상담<br>010-8664-2052</a><a class="btn alt" href="sms:01086642052">문자 문의</a><button id="share" class="alt">링크 공유</button></div><p id="shareStatus" role="status"></p><a class="btn alt wide" href="https://logincj74-bit.github.io/cheongla-coaching/"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg> 청라학습코칭앱 바로가기</a><a class="btn alt wide" href="https://www.instagram.com/cheongla_edu/" target="_blank" rel="noopener"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b13b79" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="#b13b79" stroke="none"/></svg> 청라 인스타그램</a></section>
-<footer>CHEONGLA · 청라 오는 길 1.2</footer></main><script>
+
+<footer>CHEONGLA · 청라 오는 길 1.3</footer></main>
+<nav class="way-return" aria-label="청라앱 이동">
+  <div class="grid">
+    <a id="backToCoaching" class="btn alt" href="../">← 뒤로 가기</a>
+    <a class="btn" href="../">청라 첫 화면</a>
+  </div>
+</nav>
+<script>
+(() => {
+  const backLink = document.getElementById('backToCoaching');
+  const home = new URL(backLink.href);
+  function cameFromCoaching() {
+    if (!document.referrer || history.length < 2) return false;
+    const previous = new URL(document.referrer);
+    return previous.origin === home.origin &&
+      (previous.pathname === home.pathname || previous.pathname === home.pathname + 'index.html');
+  }
+  function goBack() {
+    if (cameFromCoaching()) history.back();
+    else location.replace(home.href);
+  }
+  backLink.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    goBack();
+  });
+
+  let gesture = null;
+  document.addEventListener('touchstart', event => {
+    gesture = null;
+    if (event.touches.length !== 1 || event.target.closest('a,button,input,textarea,select')) return;
+    const touch = event.touches[0];
+    // Keep the browser's own edge gestures available.
+    if (touch.clientX < 16 || touch.clientX > window.innerWidth - 16) return;
+    gesture = {id: touch.identifier, x: touch.clientX, y: touch.clientY};
+  }, {passive: true});
+  document.addEventListener('touchcancel', () => { gesture = null; }, {passive: true});
+  document.addEventListener('touchend', event => {
+    const start = gesture;
+    gesture = null;
+    if (!start || event.touches.length || event.changedTouches.length !== 1) return;
+    const touch = event.changedTouches[0];
+    if (touch.identifier !== start.id) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (dx > 0) goBack();
+    else history.forward();
+  }, {passive: true});
+})();
+</script>
+<script>
 const $=id=>document.getElementById(id), address='전북특별자치도 전주시 완산구 우전로 334, 2층', dest={lat:35.82434024,lng:127.1022344}, web='https://map.naver.com/p/search/'+encodeURIComponent('전주시 완산구 우전로 334'), appname='https://logincj74-bit.github.io/cheongla-coaching/cheongla-way/';let watch=null;
 const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 document.querySelectorAll('[data-mode]').forEach(a=>{const mode=a.dataset.mode;const query='dlat='+dest.lat+'&dlng='+dest.lng+'&dname='+encodeURIComponent('독학재수학원 청라 (우전로 334)')+'&appname='+encodeURIComponent(appname);if(/Android/i.test(navigator.userAgent))a.href='intent://'+mode+'?'+query+'#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url='+encodeURIComponent(web)+';end';else if(mobile)a.href='nmap://'+mode+'?'+query;else a.href=web;a.addEventListener('click',()=>{$('routeHelp').textContent='네이버지도가 열리지 않으면 아래 네이버 웹 지도 버튼을 이용하세요. 지도에서 도착 건물 주소를 확인해 주세요.'})});
