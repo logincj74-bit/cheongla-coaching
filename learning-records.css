@@ -31,8 +31,8 @@
 .lr-registration-search label{min-width:160px}
 .lr-registration-search button[aria-pressed="true"]{background:#153741;color:#fff}
 
-.lr-journal-month{position:relative;flex:1 1 100%;width:100%}
-.lr-journal-month input{margin:0;min-height:48px;padding-inline:84px;cursor:pointer}
+.lr-journal-month{position:relative;flex:1 1 100%;width:100%;min-width:0;max-width:100%}
+.lr-journal-month input{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0;min-height:48px;padding-inline:84px;cursor:pointer}
 .lr-journal-month input::-webkit-calendar-picker-indicator{opacity:0;cursor:pointer}
 .lr-journal-month-cue{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;color:#24564d;font-size:14px;font-weight:750;pointer-events:none}
 @media(max-width:480px){
