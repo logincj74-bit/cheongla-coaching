@@ -1,5 +1,7 @@
-// Manual recovery only. Never log tokens, passwords, email, phone or provider bodies.
-export function createRecoveryHandler(env, fetcher=fetch, crypt=crypto) {
+// Never log tokens, passwords, email, phone or provider bodies.
+const staffRecoveryURL = 'https://logincj74-bit.github.io/cheongla-coaching/staff-recovery.html';
+
+export function createRecoveryHandler(env, fetcher=fetch, crypt=crypto, runInBackground=null) {
  const base=env.get('SUPABASE_URL'),service=env.get('SUPABASE_SERVICE_ROLE_KEY');
  const allowed=(env.get('RECOVERY_ALLOWED_ORIGINS')||'https://logincj74-bit.github.io').split(',').map(x=>x.trim());
  return async req=>{
@@ -10,6 +12,29 @@ export function createRecoveryHandler(env, fetcher=fetch, crypt=crypto) {
   if(req.method!=='POST')return reply({error:true},405);
   try{
    const text=await req.text();if(text.length>4096)return reply({error:true},413);let input;try{input=JSON.parse(text);}catch{return reply({error:true},400);}
+   if(input?.action==='staff-email-recovery'){
+    const full_name = typeof input.name === 'string' ? input.name.trim() : '';
+    const recovery_phone = typeof input.phone === 'string' ? input.phone.replace(/[^0-9]/g, '') : '';
+    if(full_name.length < 2 || full_name.length > 60 || !/^01[016789][0-9]{7,8}$/.test(recovery_phone))
+     return reply({error:true,message:'이름과 등록한 휴대전화번호를 확인해 주세요.'},400);
+
+    const lookup = await fetcher(base+'/rest/v1/rpc/cheongla_staff_email_recovery',{
+     method:'POST', headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json'},
+     body:JSON.stringify({full_name,recovery_phone}), redirect:'error', signal:AbortSignal.timeout(10000)
+    });
+    if(!lookup.ok) return reply({error:true,message:'복구 요청을 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.'},503);
+
+    const email = await lookup.json();
+    if(typeof email === 'string' && email){
+     const send = fetcher(base+'/auth/v1/recover?redirect_to='+encodeURIComponent(staffRecoveryURL),{
+      method:'POST', headers:{apikey:service,'Content-Type':'application/json'},
+      body:JSON.stringify({email}), redirect:'error', signal:AbortSignal.timeout(12000)
+     }).then(response=>response.body?.cancel()).catch(()=>{});
+     if(runInBackground) runInBackground(send);
+     else await send;
+    }
+    return reply({ok:true},202);
+   }
    if(input?.action==='status')return reply({ready:false,manual:true,temporary_password_digits:6});
    if(['rejoin-check','rejoin-confirm'].includes(input?.action)){
     const email=typeof input.email==='string'?input.email.trim().toLowerCase():'';
@@ -76,4 +101,4 @@ export function createRecoveryHandler(env, fetcher=fetch, crypt=crypto) {
   }catch(e){return reply({error:true,message:e?.message?.startsWith('계정')||/[가-힣]/.test(e?.message||'')?e.message:'계정 처리를 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.'},400);}
  };
 }
-if(typeof Deno!=='undefined')Deno.serve(createRecoveryHandler(Deno.env));
+if(typeof Deno!=='undefined')Deno.serve(createRecoveryHandler(Deno.env, fetch, crypto, job => EdgeRuntime.waitUntil(job)));

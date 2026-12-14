@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#183d47">
+  <title>관리자 계정 찾기 | 독학재수청라</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #183d47; background: #f7f4ee; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 32px, 480px); margin: 48px auto; padding: 24px; border-radius: 20px; background: white; }
+    a { color: #245e55; }
+    h1 { margin: 22px 0 12px; font-size: clamp(1.4rem, 5vw, 1.8rem); }
+    p { line-height: 1.6; overflow-wrap: anywhere; }
+    label, input, button { display: block; width: 100%; font: inherit; }
+    label { font-weight: 650; margin-top: 16px; }
+    input, button { min-height: 48px; margin-top: 6px; padding: 10px 12px; border-radius: 10px; }
+    input { border: 1px solid #859b96; }
+    button { margin-top: 20px; border: 0; background: #183d47; color: white; cursor: pointer; }
+    button:disabled { opacity: .55; }
+    :focus-visible { outline: 3px solid #247b6a; outline-offset: 3px; }
+  </style>
+  <script defer src="config.js"></script>
+  <script defer src="staff-recovery.js"></script>
+</head>
+<body>
+  <main>
+    <a href="./">← 청라앱으로 돌아가기</a>
+    <h1 id="recoveryHeading">관리자 계정 찾기</h1>
+    <form id="requestRecovery">
+      <p>학원에 등록한 이름과 휴대전화번호를 입력하세요. 등록된 이메일로 로그인 아이디를 확인하고 비밀번호를 재설정할 수 있습니다.</p>
+      <label for="recoveryName">이름</label>
+      <input id="recoveryName" autocomplete="name" minlength="2" maxlength="60" required>
+      <label for="recoveryPhone">등록한 휴대전화번호</label>
+      <input id="recoveryPhone" type="tel" autocomplete="tel-national" maxlength="13" placeholder="010-1234-5678" required>
+      <button>복구 메일 보내기</button>
+    </form>
+    <form id="setRecoveryPassword" hidden>
+      <p>로그인 아이디는 <strong id="recoveryIdentity"></strong>입니다. 아이디만 확인하려면 청라앱으로 돌아가세요.</p>
+      <label for="newPassword">새 비밀번호</label>
+      <input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+      <label for="confirmPassword">새 비밀번호 확인</label>
+      <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+      <button>새 비밀번호 저장</button>
+    </form>
+    <p id="recoveryStatus" role="status"></p>
+  </main>
+</body>
+</html>
