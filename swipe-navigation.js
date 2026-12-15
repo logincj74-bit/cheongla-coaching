@@ -119,8 +119,6 @@ const highlights=[
  ['청라생활','생활·학습 기록과 청라의 운영 업무를 확인하세요.','#deskMenu'],
  ['청라비용안내','학원비, 모의고사비, 도시락비 안내를 확인하세요.','#feeNoticeMenu'],
  ['청라에게 묻기','계정 복구, 연락처와 문의 답변을 확인하세요.','#askMenu'],
- ['이청의 서재','원장님의 글과 사진, 칼럼을 이청 Radio에서 만나보세요.','#directorLibrary'],
- ['나의 MBTI학습법','나의 학습성향과 유형별 공부 방법을 살펴보세요.','[data-member-page="mbti_intro"]'],
  ['청라찾아오시는 길','청라의 위치와 방문 방법을 확인하세요.','[data-public-page="visit"]']
 ].map(([title,body,selector])=>{
  const card=el('article');card.className='cheongla-swipe-card';card.dataset.spotlightMenu=title;
