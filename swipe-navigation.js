@@ -80,14 +80,14 @@ async function canLeave(){
  if(!dirtyVisible())return true;
  const confirm=root.appConfirm||root.confirm;return !!(await confirm('저장하지 않은 내용을 버리고 이전·다음 화면으로 이동할까요?'));
 }
-async function navigate(step){
+async function navigate(step,visual){
  const index=state().index||0;if(navigating||restoring||doc.querySelector('dialog[open]')||(step<0?index<=0:index>=furthest))return false;
  navigating=true;schedule();
  try{if(!await canLeave()){navigating=false;resetDrag(true);schedule();return false;}}
  catch(error){navigating=false;resetDrag(true);schedule();return false;}
  editable(doc.activeElement)&&doc.activeElement.blur();remember();direction=step;
  if(typeof doc.startViewTransition!=='function'||reduced()){root.history.go(step<0?-1:1);return true;}
- let committed=false;transitioning=true;doc.documentElement.dataset.cheonglaTransition=step<0?'back':'forward';doc.documentElement.style.setProperty('--cheongla-page-reveal',(dragPanel?Math.abs(dragX):0)+'px');
+ let committed=false;transitioning=true;doc.documentElement.dataset.cheonglaTransition=visual||(step<0?'back':'forward');doc.documentElement.style.setProperty('--cheongla-page-reveal',(dragPanel?Math.abs(dragX):0)+'px');
  const commit=()=>{committed=true;resetDrag();return new Promise(resolve=>{let timer;const finish=()=>{root.clearTimeout(timer);root.removeEventListener('cheongla:position-restored',finish);resolve();};root.addEventListener('cheongla:position-restored',finish,{once:true});timer=root.setTimeout(finish,5000);root.history.go(step<0?-1:1);});};
  try{const transition=doc.startViewTransition(commit);transition.ready.catch(()=>{});transition.finished.catch(()=>{}).finally(()=>{transitioning=false;navigating=false;direction=0;delete doc.documentElement.dataset.cheonglaTransition;doc.documentElement.style.removeProperty('--cheongla-page-reveal');schedule();});}
  catch(error){transitioning=false;delete doc.documentElement.dataset.cheonglaTransition;doc.documentElement.style.removeProperty('--cheongla-page-reveal');if(!committed)root.history.go(step<0?-1:1);}
@@ -175,7 +175,7 @@ function start(event){gesture=null;if(navigating||restoring)return;resetDrag();i
 function move(event){if(!gesture)return;if(event.touches.length!==1){gesture=null;resetDrag(true);return;}
  const p=event.touches[0],dx=p.clientX-gesture.x,dy=p.clientY-gesture.y;
  if(!gesture.locked&&Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)*1.15){gesture=null;resetDrag(true);return;}
- if(!gesture.locked&&Math.abs(dx)>5&&Math.abs(dx)>Math.abs(dy)*1.1){if(!available(dx>0?-1:1)){gesture=null;return;}gesture.locked=true;}
+ if(!gesture.locked&&Math.abs(dx)>5&&Math.abs(dx)>Math.abs(dy)*1.1){if(!available(dx<0?-1:1)){gesture=null;return;}gesture.locked=true;}
  if(gesture.locked){if(event.cancelable)event.preventDefault();preview(dx,gesture.node);}
 }
 function end(event){const g=gesture;gesture=null;if(!g||event.changedTouches.length!==1){resetDrag(true);return;}
@@ -183,8 +183,9 @@ function end(event){const g=gesture;gesture=null;if(!g||event.changedTouches.len
  if(g.locked){clickUntil=Date.now()+450;clickNode=g.node.closest('button,a,summary');}
  const threshold=Math.min(56,(root.visualViewport?.width||root.innerWidth)*.14);
  const committed=Math.abs(dx)>=threshold||(Math.abs(dx)>=30&&elapsed<240);
- if(blocked(g.node)||elapsed>2000||!committed||Math.abs(dx)<Math.abs(dy)*1.2||!available(dx>0?-1:1)){resetDrag(true);return;}
- void navigate(dx>0?-1:1);
+ if(blocked(g.node)||elapsed>2000||!committed||Math.abs(dx)<Math.abs(dy)*1.2||!available(dx<0?-1:1)){resetDrag(true);return;}
+ // Same as 이청 Edu·Trip: finger moves left = previous screen, right = next; the page slides with the finger.
+ void navigate(dx<0?-1:1,dx<0?'forward':'back');
 }
 doc.addEventListener('touchstart',start,{capture:true,passive:true});doc.addEventListener('touchmove',move,{capture:true,passive:false});doc.addEventListener('touchend',end,{capture:true,passive:true});doc.addEventListener('touchcancel',()=>{gesture=null;resetDrag(true);},{capture:true,passive:true});
 // A drag that starts on a large menu/action button must not also activate it.
