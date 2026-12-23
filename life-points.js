@@ -86,14 +86,17 @@ document.addEventListener('submit',async e=>{
 // even when an older cached renderer is still loaded.
 function syncLifeMenu(){
  const menu=$('deskMenuItems');if(!menu)return;
- const existing=menu.querySelector('[data-swipe-route="account_lifePointsPanel"]');
- if(!member()){existing?.remove();return;}
- if(existing)return;
- const b=document.createElement('button');b.type='button';
- b.textContent='생활포인트 · 상벌점·외출권';
- b.dataset.swipeRoute='account_lifePointsPanel';
- b.addEventListener('click',()=>void openSiteDestination('account_lifePointsPanel'));
- menu.prepend(b);
+ let b=menu.querySelector('[data-swipe-route="account_lifePointsPanel"]');
+ if(!member()){b?.remove();return;}
+ if(!b){
+  b=document.createElement('button');b.type='button';
+  b.textContent='생활포인트 · 상벌점·외출권';
+  b.dataset.swipeRoute='account_lifePointsPanel';
+  b.addEventListener('click',()=>void openSiteDestination('account_lifePointsPanel'));
+ }
+ const learning=Array.from(menu.children).find(el=>el.dataset.swipeRoute==='account_learningPanel'||/^일일 학습계획표(?: 확인)?$/.test(el.textContent.trim()));
+ if(learning){if(learning.nextElementSibling!==b)learning.after(b);}
+ else if(b.parentElement!==menu)menu.append(b);
 }
 const lifeMenu=$('deskMenuItems');
 if(lifeMenu){new MutationObserver(syncLifeMenu).observe(lifeMenu,{childList:true});syncLifeMenu();}
