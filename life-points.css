@@ -1,0 +1,15 @@
+#lifePointsPanel{min-width:0;overflow-wrap:anywhere}
+#lifePointsPanel .lp-head h2{margin-bottom:6px}
+.lp-head,.lp-card{min-width:0}
+.lp-month{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.lp-month label{flex:1;min-width:0;margin:0}
+.lp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.lp-tabs button{flex:1 1 105px;min-width:0;padding:8px}
+.lp-tabs .lp-active{background:#183d47;color:#fff}
+.lp-note,.lp-warning{padding:12px;border-radius:10px;background:#e5f0e8}.lp-warning{background:#fff0e6;color:#91382d}
+.lp-card{border:1px solid #dce4d9;border-radius:14px;padding:16px;margin:12px 0;background:#fff}
+.lp-row,.lp-student{border-top:1px solid #e0e8df;padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lp-row>div:first-child{flex:1 1 180px;min-width:0}.lp-row p{margin:5px 0}.lp-end{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lp-metrics{display:flex;gap:12px;flex-wrap:wrap}.lp-metrics span{display:grid;gap:4px;color:#607268;font-size:14px;text-align:center}.lp-metrics b{font-size:20px;color:#183d47}
+.lp-plus,.lp-metrics .lp-plus{color:#17674f}.lp-minus,.lp-metrics .lp-minus{color:#a14038}
+.lp-empty{text-align:center;color:#65736c;padding:12px}.lp-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lp-form label{min-width:0;margin:0}.lp-form input,.lp-form select,.lp-form textarea{width:100%;min-width:0;font-size:16px}
+.lp-wide{grid-column:1/-1}#lifePointsPanel [hidden]{display:none!important}
+@media(max-width:520px){.lp-form{grid-template-columns:minmax(0,1fr)}.lp-card{padding:12px}.lp-student{display:block}.lp-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}.lp-tabs button{flex-basis:40%}}
