@@ -63,6 +63,8 @@
       previousMenu();
       const menu = doc.getElementById("deskMenuItems");
       menu.replaceChildren();
+      if (allowedAccountSection('lifePointsPanel'))
+        menu.append(entry('account_lifePointsPanel', '생활포인트 · 상벌점·외출권'));
       if (staff())
         menu.append(
           entry("account_staffJournalPanel", "청라 근무일지"),

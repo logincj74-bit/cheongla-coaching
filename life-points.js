@@ -82,5 +82,20 @@ document.addEventListener('submit',async e=>{
  const payload=Object.fromEntries(new FormData(f));if(f.id==='lpOut'&&!await appConfirm('외출을 승인하고 기록하시겠습니까?'))return;if(f.id==='lpSettings'&&!await appConfirm('외출권 기준을 변경하시겠습니까?'))return;
  await call(actions[f.id],payload);
 });
+// The role-specific home renderer replaces the whole menu; preserve this entry
+// even when an older cached renderer is still loaded.
+function syncLifeMenu(){
+ const menu=$('deskMenuItems');if(!menu)return;
+ const existing=menu.querySelector('[data-swipe-route="account_lifePointsPanel"]');
+ if(!member()){existing?.remove();return;}
+ if(existing)return;
+ const b=document.createElement('button');b.type='button';
+ b.textContent='생활포인트 · 상벌점·외출권';
+ b.dataset.swipeRoute='account_lifePointsPanel';
+ b.addEventListener('click',()=>void openSiteDestination('account_lifePointsPanel'));
+ menu.prepend(b);
+}
+const lifeMenu=$('deskMenuItems');
+if(lifeMenu){new MutationObserver(syncLifeMenu).observe(lifeMenu,{childList:true});syncLifeMenu();}
 window.CheonglaLifePoints={open,reset,member};
 })();
