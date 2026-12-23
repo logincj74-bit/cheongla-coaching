@@ -63,8 +63,6 @@
       previousMenu();
       const menu = doc.getElementById("deskMenuItems");
       menu.replaceChildren();
-      if (allowedAccountSection('lifePointsPanel'))
-        menu.append(entry('account_lifePointsPanel', '생활포인트 · 상벌점·외출권'));
       if (staff())
         menu.append(
           entry("account_staffJournalPanel", "청라 근무일지"),
@@ -76,8 +74,11 @@
             "account_learningPanel",
             staff() ? "일일 학습계획표 확인" : "일일 학습계획표",
           ),
-          entry("my_contact", "내 전화번호 등록 · 수정"),
         );
+      if (allowedAccountSection('lifePointsPanel'))
+        menu.append(entry('account_lifePointsPanel', '생활포인트 · 상벌점·외출권'));
+      if (currentProfile?.approval_status === "approved")
+        menu.append(entry("my_contact", "내 전화번호 등록 · 수정"));
       if (staff()) {
         const group = doc.createElement("details"),
           summary = doc.createElement("summary");
